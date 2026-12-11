@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -25,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import com.example.clinic_app.data.model.FeatureFlags
 import com.example.clinic_app.data.model.RegisterTenantRequest
 import com.example.clinic_app.data.repository.AuthRepository
+import com.example.clinic_app.ui.theme.Default4ColorGradient
+import com.example.clinic_app.ui.theme.get4ColorGradientBrush
 import com.example.clinic_app.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
 
@@ -34,7 +37,7 @@ fun TenantOnboardingScreen(
     onOnboardingSuccess: () -> Unit,
     onBackToLogin: () -> Unit
 ) {
-    var step by remember { mutableStateOf(1) } // Step 1: Account, Step 2: Branding, Step 3: Features
+    var step by remember { mutableStateOf(1) } // Step 1: Admin, Step 2: 4-Color Gradient Palette, Step 3: Features
 
     // Form State
     var adminName by remember { mutableStateOf("") }
@@ -44,9 +47,11 @@ fun TenantOnboardingScreen(
     var brandName by remember { mutableStateOf("") }
     var branchName by remember { mutableStateOf("") }
 
-    // Cosmetics
-    var primaryHex by remember { mutableStateOf("#10B981") }
-    var secondaryHex by remember { mutableStateOf("#06B6D4") }
+    // 4-Color Gradient Customization
+    var c1 by remember { mutableStateOf("#FFF7ED") }
+    var c2 by remember { mutableStateOf("#FED7AA") }
+    var c3 by remember { mutableStateOf("#E0F2FE") }
+    var c4 by remember { mutableStateOf("#38BDF8") }
 
     // Feature Flags
     var enableLabOrders by remember { mutableStateOf(true) }
@@ -60,13 +65,23 @@ fun TenantOnboardingScreen(
     val coroutineScope = rememberCoroutineScope()
     val authRepository = remember { AuthRepository() }
 
-    val presetPrimaryColors = listOf("#10B981", "#06B6D4", "#8B5CF6", "#2563EB", "#EF4444", "#F59E0B")
+    val presetGradients = listOf(
+        listOf("#FFF7ED", "#FED7AA", "#E0F2FE", "#38BDF8"), // Sunrise Blue (Default)
+        listOf("#ECFEFF", "#A5F3FC", "#E0F2FE", "#0284C7"), // Ocean Cyan
+        listOf("#ECFDF5", "#A7F3D0", "#D1FAE5", "#059669"), // Emerald Forest
+        listOf("#F5F3FF", "#DDD6FE", "#E0E7FF", "#7C3AED")  // Royal Purple
+    )
 
     Scaffold(
         containerColor = Color(0xFF0B0F17),
         topBar = {
             TopAppBar(
-                title = { Text("Tenant Setup Wizard", fontWeight = FontWeight.Bold, color = Color.White) },
+                title = {
+                    Column {
+                        Text("maft.ai Onboarding", fontWeight = FontWeight.Bold, color = Color.White, fontSize = 18.sp)
+                        Text("management at fingertips", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = { if (step > 1) step-- else onBackToLogin() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
@@ -84,7 +99,7 @@ fun TenantOnboardingScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Step Indicators
+            // Step Badges
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -94,7 +109,7 @@ fun TenantOnboardingScreen(
             ) {
                 StepBadge(stepNumber = 1, title = "Admin", isActive = step == 1, isDone = step > 1)
                 HorizontalDivider(modifier = Modifier.weight(1f).padding(horizontal = 8.dp), color = Color(0xFF334155))
-                StepBadge(stepNumber = 2, title = "Branding", isActive = step == 2, isDone = step > 2)
+                StepBadge(stepNumber = 2, title = "4-Color Palette", isActive = step == 2, isDone = step > 2)
                 HorizontalDivider(modifier = Modifier.weight(1f).padding(horizontal = 8.dp), color = Color(0xFF334155))
                 StepBadge(stepNumber = 3, title = "Features", isActive = step == 3, isDone = false)
             }
@@ -118,7 +133,7 @@ fun TenantOnboardingScreen(
 
             when (step) {
                 1 -> {
-                    Text("Admin Account & Clinic Info", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
+                    Text("Admin Account & Clinic Setup", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
 
                     DarkTextField(value = brandName, onValueChange = { brandName = it }, label = "Clinic / Brand Name (e.g. SmileArk Dental)")
                     DarkTextField(value = branchName, onValueChange = { branchName = it }, label = "Primary Branch Name (e.g. Bowbazar Branch)")
@@ -140,40 +155,87 @@ fun TenantOnboardingScreen(
                         },
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(26.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981), contentColor = Color.Black)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38BDF8), contentColor = Color.Black)
                     ) {
-                        Text("Next: Branding Customization", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Next: 4-Color Gradient Palette", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
 
                 2 -> {
-                    Text("App Cosmetics & Color Palette", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
+                    Text("4-Color Gradient Customization", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(bottom = 8.dp))
+                    Text("Choose a 4-color gradient preset or manually build your palette:", fontSize = 13.sp, color = Color(0xFF94A3B8), modifier = Modifier.padding(bottom = 16.dp))
 
-                    Text("Primary Brand Color", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF94A3B8), modifier = Modifier.fillMaxWidth())
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        presetPrimaryColors.forEach { hex ->
-                            val color = parseHexColor(hex, Color.Gray)
-                            Box(
+                    // Preset Gradient Options
+                    Text("Gradient Presets", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.fillMaxWidth())
+                    Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        presetGradients.forEachIndexed { idx, gradList ->
+                            val isSelected = c1.equals(gradList[0], ignoreCase = true) && c2.equals(gradList[1], ignoreCase = true)
+                            Card(
+                                shape = RoundedCornerShape(16.dp),
                                 modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(color)
-                                    .border(if (primaryHex.equals(hex, ignoreCase = true)) 2.dp else 0.dp, Color.White, CircleShape)
-                                    .clickable { primaryHex = hex },
-                                contentAlignment = Alignment.Center
+                                    .fillMaxWidth()
+                                    .height(56.dp)
+                                    .clickable {
+                                        c1 = gradList[0]
+                                        c2 = gradList[1]
+                                        c3 = gradList[2]
+                                        c4 = gradList[3]
+                                    }
+                                    .border(if (isSelected) 2.dp else 1.dp, if (isSelected) Color(0xFF38BDF8) else Color(0xFF334155), RoundedCornerShape(16.dp))
                             ) {
-                                if (primaryHex.equals(hex, ignoreCase = true)) {
-                                    Icon(Icons.Default.Check, contentDescription = null, tint = Color.Black)
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(get4ColorGradientBrush(gradList))
+                                        .padding(horizontal = 16.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("Preset #${idx + 1}", fontWeight = FontWeight.Bold, color = Color.Black, fontSize = 14.sp)
+                                        if (isSelected) {
+                                            Icon(Icons.Default.Check, contentDescription = null, tint = Color.Black)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
 
-                    DarkTextField(value = primaryHex, onValueChange = { primaryHex = it }, label = "Custom Primary Hex Code")
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Manual 4-Color Palette Builder
+                    Text("Manual 4-Color Palette Builder", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp))
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DarkTextField(value = c1, onValueChange = { c1 = it }, label = "Color 1", modifier = Modifier.weight(1f))
+                        DarkTextField(value = c2, onValueChange = { c2 = it }, label = "Color 2", modifier = Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DarkTextField(value = c3, onValueChange = { c3 = it }, label = "Color 3", modifier = Modifier.weight(1f))
+                        DarkTextField(value = c4, onValueChange = { c4 = it }, label = "Color 4", modifier = Modifier.weight(1f))
+                    }
+
+                    // Live Gradient Preview Card
+                    Card(
+                        shape = RoundedCornerShape(20.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(70.dp)
+                            .padding(vertical = 8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(get4ColorGradientBrush(listOf(c1, c2, c3, c4))),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("Live Palette Preview", fontWeight = FontWeight.Bold, color = Color.Black, fontSize = 15.sp)
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -181,19 +243,19 @@ fun TenantOnboardingScreen(
                         onClick = { step = 3 },
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(26.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981), contentColor = Color.Black)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38BDF8), contentColor = Color.Black)
                     ) {
-                        Text("Next: Feature Toggles", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Next: Feature Customization", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
 
                 3 -> {
-                    Text("Enable / Disable App Features", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
+                    Text("Enable / Disable App Modules", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
 
                     FeatureToggleRow(title = "Dental Lab Orders", subtitle = "Track crowns, bridges, shades & due dates", checked = enableLabOrders) { enableLabOrders = it }
                     FeatureToggleRow(title = "Prescription Generator", subtitle = "Build Rx & treatment templates", checked = enablePrescriptions) { enablePrescriptions = it }
                     FeatureToggleRow(title = "X-Rays & File Storage", subtitle = "Store IOPA photos & PDFs in cloud S3", checked = enableXrayStorage) { enableXrayStorage = it }
-                    FeatureToggleRow(title = "WhatsApp Receipts", subtitle = "Send PDF invoices & reminders via WhatsApp", checked = enableWhatsappReceipts) { enableWhatsappReceipts = it }
+                    FeatureToggleRow(title = "WhatsApp Invoices", subtitle = "Send PDF receipts & reminders via WhatsApp", checked = enableWhatsappReceipts) { enableWhatsappReceipts = it }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -209,8 +271,9 @@ fun TenantOnboardingScreen(
                                     password = password,
                                     brandName = brandName,
                                     branchName = if (branchName.isBlank()) "Main Clinic" else branchName,
-                                    primaryColor = primaryHex,
-                                    secondaryColor = secondaryHex,
+                                    primaryColor = c4,
+                                    secondaryColor = c2,
+                                    gradientColors = listOf(c1, c2, c3, c4),
                                     features = FeatureFlags(
                                         enableLabOrders = enableLabOrders,
                                         enablePrescriptions = enablePrescriptions,
@@ -230,12 +293,12 @@ fun TenantOnboardingScreen(
                         enabled = !isLoading,
                         modifier = Modifier.fillMaxWidth().height(54.dp),
                         shape = RoundedCornerShape(27.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981), contentColor = Color.Black)
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38BDF8), contentColor = Color.Black)
                     ) {
                         if (isLoading) {
                             CircularProgressIndicator(color = Color.Black, modifier = Modifier.size(24.dp))
                         } else {
-                            Text("Complete Setup & Launch App", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("Complete Setup & Launch maft.ai", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -249,7 +312,8 @@ private fun DarkTextField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    modifier: Modifier = Modifier
 ) {
     OutlinedTextField(
         value = value,
@@ -261,12 +325,14 @@ private fun DarkTextField(
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Color.White,
             unfocusedTextColor = Color.White,
-            focusedBorderColor = Color(0xFF10B981),
-            unfocusedBorderColor = Color(0xFF334155)
+            focusedBorderColor = Color(0xFF38BDF8),
+            unfocusedBorderColor = Color(0xFF334155),
+            focusedContainerColor = Color(0xFF0F172A),
+            unfocusedContainerColor = Color(0xFF0F172A)
         ),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 12.dp)
+            .padding(bottom = 8.dp)
     )
 }
 
@@ -275,7 +341,7 @@ private fun StepBadge(stepNumber: Int, title: String, isActive: Boolean, isDone:
     Row(verticalAlignment = Alignment.CenterVertically) {
         Surface(
             shape = CircleShape,
-            color = if (isDone || isActive) Color(0xFF10B981) else Color(0xFF334155),
+            color = if (isDone || isActive) Color(0xFF38BDF8) else Color(0xFF334155),
             modifier = Modifier.size(28.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -308,7 +374,7 @@ private fun FeatureToggleRow(title: String, subtitle: String, checked: Boolean, 
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
-                colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Color(0xFF10B981))
+                colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Color(0xFF38BDF8))
             )
         }
     }

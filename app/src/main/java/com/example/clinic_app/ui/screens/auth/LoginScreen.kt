@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.example.clinic_app.data.api.RetrofitClient
 import com.example.clinic_app.data.model.LoginRequest
 import com.example.clinic_app.data.repository.AuthRepository
+import com.example.clinic_app.ui.theme.Default4ColorGradient
 import kotlinx.coroutines.launch
 
 @Composable
@@ -48,17 +49,17 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B0F17)), // Deep Charcoal Slate
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(Default4ColorGradient)), // Light Yellow-Orange-Blue Gradient
         contentAlignment = Alignment.Center
     ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .padding(16.dp)
-                .border(1.dp, Color(0xFF334155), RoundedCornerShape(32.dp)),
+                .border(1.5.dp, Color(0xFFE2E8F0), RoundedCornerShape(32.dp)),
             shape = RoundedCornerShape(32.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)), // Dark Grey Slate Card
+            elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -66,20 +67,19 @@ fun LoginScreen(
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // CRED-Style Neon Logo Container
+                // maft.ai Icon Badge
                 Box(
                     modifier = Modifier
                         .size(72.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF10B981).copy(alpha = 0.15f))
-                        .border(1.5.dp, Color(0xFF10B981), CircleShape)
-                        .padding(bottom = 16.dp),
+                        .background(Color(0xFF38BDF8).copy(alpha = 0.2f))
+                        .border(1.5.dp, Color(0xFF38BDF8), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Business,
-                        contentDescription = "Clinic Logo",
-                        tint = Color(0xFF10B981),
+                        contentDescription = "maft.ai Logo",
+                        tint = Color(0xFF38BDF8),
                         modifier = Modifier.size(36.dp)
                     )
                 }
@@ -87,15 +87,16 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Welcome to Dental SaaS",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    text = "maft.ai",
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Black,
                     color = Color.White
                 )
 
                 Text(
-                    text = "Sign in to your clinical practice portal",
+                    text = "management at fingertips",
                     fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
                     color = Color(0xFF94A3B8),
                     modifier = Modifier.padding(bottom = 24.dp)
                 )
@@ -122,14 +123,16 @@ fun LoginScreen(
                     value = identifier,
                     onValueChange = { identifier = it },
                     label = { Text("Email, Phone, or Username", color = Color(0xFF94A3B8)) },
-                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color(0xFF10B981)) },
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color(0xFF38BDF8)) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF10B981),
-                        unfocusedBorderColor = Color(0xFF334155)
+                        focusedBorderColor = Color(0xFF38BDF8),
+                        unfocusedBorderColor = Color(0xFF475569),
+                        focusedContainerColor = Color(0xFF0F172A),
+                        unfocusedContainerColor = Color(0xFF0F172A)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -140,7 +143,7 @@ fun LoginScreen(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text("Password", color = Color(0xFF94A3B8)) },
-                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFF10B981)) },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFF38BDF8)) },
                     trailingIcon = {
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
@@ -157,8 +160,10 @@ fun LoginScreen(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF10B981),
-                        unfocusedBorderColor = Color(0xFF334155)
+                        focusedBorderColor = Color(0xFF38BDF8),
+                        unfocusedBorderColor = Color(0xFF475569),
+                        focusedContainerColor = Color(0xFF0F172A),
+                        unfocusedContainerColor = Color(0xFF0F172A)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -189,7 +194,7 @@ fun LoginScreen(
                         .height(54.dp),
                     shape = RoundedCornerShape(27.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF10B981),
+                        containerColor = Color(0xFF38BDF8),
                         contentColor = Color.Black
                     )
                 ) {
@@ -207,7 +212,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 TextButton(onClick = onNavigateToOnboarding) {
-                    Text("Register New Clinic / Tenant Setup", color = Color(0xFF10B981), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Register New Clinic / maft.ai Setup", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
 
                 TextButton(onClick = { showServerConfig = !showServerConfig }) {
@@ -227,8 +232,8 @@ fun LoginScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.White,
                             unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF10B981),
-                            unfocusedBorderColor = Color(0xFF334155)
+                            focusedBorderColor = Color(0xFF38BDF8),
+                            unfocusedBorderColor = Color(0xFF475569)
                         ),
                         modifier = Modifier
                             .fillMaxWidth()

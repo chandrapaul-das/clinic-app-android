@@ -10,6 +10,7 @@ data class RegisterTenantRequest(
     val brandName: String,
     val primaryColor: String? = "#0D9488",
     val secondaryColor: String? = "#0284C7",
+    val gradientColors: List<String>? = listOf("#FFF7ED", "#FED7AA", "#E0F2FE", "#38BDF8"),
     val branchName: String? = "Main Clinic",
     val branchCode: String? = "MAIN",
     val features: FeatureFlags? = FeatureFlags()
@@ -47,10 +48,11 @@ data class UserDto(
 )
 
 data class TenantConfigDto(
-    @SerializedName("brand_name") val brandName: String? = "Dental Clinic",
+    @SerializedName("brand_name") val brandName: String? = "maft.ai",
     @SerializedName("logo_url") val logoUrl: String? = null,
     @SerializedName("primary_color") val primaryColor: String? = "#0D9488",
     @SerializedName("secondary_color") val secondaryColor: String? = "#0284C7",
+    @SerializedName("gradient_colors") val gradientColors: List<String>? = listOf("#FFF7ED", "#FED7AA", "#E0F2FE", "#38BDF8"),
     @SerializedName("rx_header_text") val rxHeaderText: String? = "",
     @SerializedName("invoice_footer_text") val invoiceFooterText: String? = "Thank you for choosing our clinic.",
     @SerializedName("currency_symbol") val currencySymbol: String? = "₹",

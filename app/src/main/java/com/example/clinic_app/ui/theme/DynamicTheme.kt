@@ -8,40 +8,37 @@ import androidx.compose.ui.graphics.Color
 
 @Composable
 fun DynamicDentalTheme(
-    primaryHex: String? = "#10B981",
-    secondaryHex: String? = "#06B6D4",
-    darkTheme: Boolean = true,
+    primaryHex: String? = "#38BDF8",
+    secondaryHex: String? = "#FED7AA",
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val primaryColor = parseHexColor(primaryHex, NeonEmerald)
-    val secondaryColor = parseHexColor(secondaryHex, NeonCyan)
-
-    val darkColors = darkColorScheme(
-        primary = primaryColor,
-        secondary = secondaryColor,
-        background = DarkBackground,
-        surface = DarkSurfaceCard,
-        surfaceVariant = DarkSurfaceVariant,
-        onPrimary = Color.Black,
-        onSecondary = Color.Black,
-        onBackground = TextWhite,
-        onSurface = TextWhite,
-        onSurfaceVariant = TextGray,
-        error = NeonRed
-    )
+    val primaryColor = parseHexColor(primaryHex, MaftElectricBlue)
+    val secondaryColor = parseHexColor(secondaryHex, MaftLightOrange)
 
     val lightColors = lightColorScheme(
         primary = primaryColor,
         secondary = secondaryColor,
-        background = Color(0xFFF8FAFC),
-        surface = Color(0xFFFFFFFF),
-        surfaceVariant = Color(0xFFE2E8F0),
+        background = MaftLightYellow,
+        surface = MaftWhiteAccent,
+        surfaceVariant = Color(0xFFF1F5F9),
+        onPrimary = Color.Black,
+        onSecondary = Color.Black,
+        onBackground = MaftDarkGrey,
+        onSurface = MaftDarkGrey,
+        onSurfaceVariant = Color(0xFF64748B)
+    )
+
+    val darkColors = darkColorScheme(
+        primary = primaryColor,
+        secondary = secondaryColor,
+        background = MaftDeepSlate,
+        surface = MaftDarkGrey,
+        surfaceVariant = Color(0xFF334155),
         onPrimary = Color.White,
         onSecondary = Color.White,
-        onBackground = Color(0xFF0F172A),
-        onSurface = Color(0xFF0F172A),
-        onSurfaceVariant = Color(0xFF64748B),
-        error = NeonRed
+        onBackground = Color.White,
+        onSurface = Color.White
     )
 
     val colorScheme = if (darkTheme) darkColors else lightColors

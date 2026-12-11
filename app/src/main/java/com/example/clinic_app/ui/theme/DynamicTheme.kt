@@ -8,43 +8,46 @@ import androidx.compose.ui.graphics.Color
 
 @Composable
 fun DynamicDentalTheme(
-    primaryHex: String? = "#38BDF8",
-    secondaryHex: String? = "#FED7AA",
+    primaryHex: String? = null,
+    secondaryHex: String? = null,
     darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val primaryColor = parseHexColor(primaryHex, MaftElectricBlue)
-    val secondaryColor = parseHexColor(secondaryHex, MaftLightOrange)
+    // Fixed Lync Signature Palette (Per-tenant customization disabled for now)
+    val primaryColor = ElectricCobalt
+    val secondaryColor = CyanPulse
 
     val lightColors = lightColorScheme(
         primary = primaryColor,
         secondary = secondaryColor,
-        background = MaftLightYellow,
-        surface = MaftWhiteAccent,
-        surfaceVariant = Color(0xFFF1F5F9),
-        onPrimary = Color.Black,
+        background = LyncBackgroundLight,
+        surface = LyncSurfaceWhite,
+        surfaceVariant = WarmCream,
+        onPrimary = Color.White,
         onSecondary = Color.Black,
-        onBackground = MaftDarkGrey,
-        onSurface = MaftDarkGrey,
-        onSurfaceVariant = Color(0xFF64748B)
+        onBackground = LyncTextDark,
+        onSurface = LyncTextDark,
+        onSurfaceVariant = SolarAmber
     )
 
     val darkColors = darkColorScheme(
         primary = primaryColor,
         secondary = secondaryColor,
-        background = MaftDeepSlate,
-        surface = MaftDarkGrey,
-        surfaceVariant = Color(0xFF334155),
+        background = LyncBackgroundDark,
+        surface = LyncSurfaceDarkCard,
+        surfaceVariant = LyncBorderDark,
         onPrimary = Color.White,
         onSecondary = Color.White,
         onBackground = Color.White,
-        onSurface = Color.White
+        onSurface = Color.White,
+        onSurfaceVariant = SolarAmber
     )
 
     val colorScheme = if (darkTheme) darkColors else lightColors
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = LyncTypography,
         content = content
     )
 }

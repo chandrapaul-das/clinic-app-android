@@ -1,5 +1,6 @@
 package com.example.clinic_app.ui.screens.dashboard
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -13,16 +14,21 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.clinic_app.R
 import com.example.clinic_app.data.model.AppointmentDto
 import com.example.clinic_app.data.model.PendingDueDto
 import com.example.clinic_app.data.repository.BillingRepository
 import com.example.clinic_app.data.repository.ScheduleRepository
-import com.example.clinic_app.ui.theme.Default4ColorGradient
+import com.example.clinic_app.ui.theme.CyanPulse
+import com.example.clinic_app.ui.theme.ElectricCobalt
+import com.example.clinic_app.ui.theme.LyncTypography
+import com.example.clinic_app.ui.theme.SolarAmber
+import com.example.clinic_app.ui.theme.WarmCream
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -33,7 +39,7 @@ fun DashboardScreen(
     onNavigateToSearch: () -> Unit
 ) {
     var selectedDate by remember { mutableStateOf(SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())) }
-    var selectedBranchId by remember { mutableStateOf<String?>(null) } // null = All Clinics
+    var selectedBranchId by remember { mutableStateOf<String?>(null) }
     var appointments by remember { mutableStateOf<List<AppointmentDto>>(emptyList()) }
     var pendingDues by remember { mutableStateOf<List<PendingDueDto>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
@@ -64,28 +70,35 @@ fun DashboardScreen(
     val completedCount = appointments.count { it.status == "completed" }
 
     Scaffold(
-        containerColor = Color(0xFF0B0F17),
+        containerColor = Color(0xFFF8FAFC),
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text("maft.ai", fontWeight = FontWeight.Black, fontSize = 22.sp, color = Color.White)
-                        Text("management at fingertips", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(id = R.drawable.logo_color),
+                            contentDescription = "lync logo",
+                            modifier = Modifier.height(36.dp).padding(end = 10.dp)
+                        )
+                        Column {
+                            Text("lync", style = LyncTypography.titleLarge, color = Color(0xFF0F172A))
+                            Text("management at fingertips", style = LyncTypography.bodyMedium, color = Color(0xFF64748B), fontSize = 11.sp)
+                        }
                     }
                 },
                 actions = {
                     IconButton(onClick = onNavigateToSearch) {
-                        Icon(Icons.Default.Search, contentDescription = "Search Patient", tint = Color.White)
+                        Icon(Icons.Default.Search, contentDescription = "Search Patient", tint = Color(0xFF0F172A))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0B0F17))
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF8FAFC))
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { /* Open New Appointment Modal */ },
-                containerColor = Color(0xFF38BDF8),
-                contentColor = Color.Black,
+                containerColor = ElectricCobalt,
+                contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "New Appointment")
@@ -96,30 +109,41 @@ fun DashboardScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFF0B0F17))
+                .background(Color(0xFFF8FAFC))
         ) {
-            // Metrics Summary Row (Yellow-Orange-Blue Gradient Styling)
+            // Metrics Summary Row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                MetricCard("Booked", "$bookedCount", Color(0xFF38BDF8), modifier = Modifier.weight(1f))
-                MetricCard("Arrived", "$arrivedCount", Color(0xFFFED7AA), modifier = Modifier.weight(1f))
+                MetricCard("Booked", "$bookedCount", ElectricCobalt, modifier = Modifier.weight(1f))
+                MetricCard("Arrived", "$arrivedCount", SolarAmber, modifier = Modifier.weight(1f))
                 MetricCard("Completed", "$completedCount", Color(0xFF10B981), modifier = Modifier.weight(1f))
             }
 
-            // Pending Dues Carousel
+            // Pending Dues Carousel with Solar Amber & Warm Cream Highlights
             if (pendingDues.isNotEmpty()) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                    Text(
-                        text = "Pending Dues (${pendingDues.size} patients)",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = WarmCream,
+                            modifier = Modifier.padding(end = 8.dp)
+                        ) {
+                            Text("AI INSIGHT", color = Color(0xFF92400E), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                        }
+                        Text(
+                            text = "Pending Dues (${pendingDues.size} patients)",
+                            style = LyncTypography.titleMedium,
+                            color = Color(0xFF0F172A)
+                        )
+                    }
+
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -127,26 +151,27 @@ fun DashboardScreen(
                         items(pendingDues) { due ->
                             Card(
                                 shape = RoundedCornerShape(20.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                                 modifier = Modifier
-                                    .width(220.dp)
-                                    .border(1.dp, Color(0xFF334155), RoundedCornerShape(20.dp))
+                                    .width(230.dp)
+                                    .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(20.dp))
                             ) {
                                 Column(modifier = Modifier.padding(14.dp)) {
-                                    Text(due.patientName, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
-                                    Text("PT: ${due.ptCode} • ${due.caseTitle}", fontSize = 11.sp, color = Color(0xFF94A3B8))
+                                    Text(due.patientName, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF0F172A))
+                                    Text("PT: ${due.ptCode} • ${due.caseTitle}", fontSize = 11.sp, color = Color(0xFF64748B))
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("Due: ₹${due.balanceDue.toInt()}", fontWeight = FontWeight.ExtraBold, color = Color(0xFFEF4444), fontSize = 13.sp)
+                                        Text("Due: ₹${due.balanceDue.toInt()}", fontWeight = FontWeight.ExtraBold, color = Color(0xFFDC2626), fontSize = 13.sp)
                                         Button(
                                             onClick = { /* Record payment */ },
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                             shape = RoundedCornerShape(10.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38BDF8), contentColor = Color.Black),
+                                            colors = ButtonDefaults.buttonColors(containerColor = ElectricCobalt, contentColor = Color.White),
                                             modifier = Modifier.height(32.dp)
                                         ) {
                                             Text("Record", fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -161,15 +186,14 @@ fun DashboardScreen(
 
             Text(
                 text = "Today's Clinical Schedule",
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = Color.White,
+                style = LyncTypography.titleMedium,
+                color = Color(0xFF0F172A),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
 
             if (isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Color(0xFF38BDF8))
+                    CircularProgressIndicator(color = ElectricCobalt)
                 }
             } else if (appointments.isEmpty()) {
                 Box(
@@ -179,9 +203,9 @@ fun DashboardScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.Event, contentDescription = null, tint = Color(0xFF475569), modifier = Modifier.size(48.dp))
+                        Icon(Icons.Default.Event, contentDescription = null, tint = Color(0xFF94A3B8), modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("No appointments scheduled for this date", color = Color(0xFF94A3B8), fontSize = 14.sp)
+                        Text("No appointments scheduled for this date", color = Color(0xFF64748B), fontSize = 14.sp)
                     }
                 }
             } else {
@@ -211,14 +235,15 @@ private fun MetricCard(title: String, value: String, color: Color, modifier: Mod
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = color)
-            Text(title, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF94A3B8))
+            Text(title, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
         }
     }
 }
@@ -229,9 +254,10 @@ private fun AppointmentCard(
     onStatusChange: (String) -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-        modifier = Modifier.fillMaxWidth().border(1.dp, Color(0xFF334155), RoundedCornerShape(24.dp))
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth().border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(20.dp))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -240,17 +266,17 @@ private fun AppointmentCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(appointment.patientName, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
-                    Text("+91 ${appointment.patientPhone} • ${appointment.patientAge ?: ""} yrs ${appointment.patientSex ?: ""}", fontSize = 12.sp, color = Color(0xFF94A3B8))
+                    Text(appointment.patientName, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF0F172A))
+                    Text("+91 ${appointment.patientPhone} • ${appointment.patientAge ?: ""} yrs ${appointment.patientSex ?: ""}", fontSize = 12.sp, color = Color(0xFF64748B))
                 }
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF38BDF8).copy(alpha = 0.15f)
+                    color = ElectricCobalt.copy(alpha = 0.1f)
                 ) {
                     Text(
                         text = appointment.treatment,
-                        color = Color(0xFF38BDF8),
+                        color = ElectricCobalt,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -263,15 +289,15 @@ private fun AppointmentCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFF7F1D1D)
+                    color = Color(0xFFFEF2F2)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(14.dp))
+                        Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFDC2626), modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Allergy: ${appointment.allergies}", color = Color(0xFFFCA5A5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Allergy: ${appointment.allergies}", color = Color(0xFFDC2626), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -289,13 +315,13 @@ private fun AppointmentCard(
                     modifier = Modifier.weight(1f).height(38.dp),
                     contentPadding = PaddingValues(2.dp)
                 ) {
-                    Text("Arrived", fontSize = 11.sp, color = Color(0xFF38BDF8))
+                    Text("Arrived", fontSize = 11.sp, color = ElectricCobalt)
                 }
 
                 Button(
                     onClick = { onStatusChange("completed") },
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38BDF8), contentColor = Color.Black),
+                    colors = ButtonDefaults.buttonColors(containerColor = ElectricCobalt, contentColor = Color.White),
                     modifier = Modifier.weight(1f).height(38.dp),
                     contentPadding = PaddingValues(2.dp)
                 ) {

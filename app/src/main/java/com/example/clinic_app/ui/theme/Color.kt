@@ -1,33 +1,22 @@
 package com.example.clinic_app.ui.theme
 
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// maft.ai Signature Base Colors
-val MaftLightYellow = Color(0xFFFFF7ED)
-val MaftLightOrange = Color(0xFFFED7AA)
-val MaftSoftPink = Color(0xFFFFE4E6)
-val MaftElectricBlue = Color(0xFF38BDF8)
+// lync Signature Color Palette
+val ElectricCobalt = Color(0xFF2563EB)  // Primary Brand: Buttons, active items, links
+val DeepCobalt = Color(0xFF1D4ED8)      // Primary Hover / Pressed State
+val CyanPulse = Color(0xFF06B6D4)       // Secondary Accent: Toggles, focus rings, progress
+val SolarAmber = Color(0xFFF59E0B)      // Warm Highlight: AI insights, badges, highlights
+val WarmCream = Color(0xFFFEF3C7)       // Soft Amber Tint: Background behind amber badges/banners
 
-val MaftDarkGrey = Color(0xFF1E293B)
-val MaftDeepSlate = Color(0xFF0F172A)
-val MaftWhiteAccent = Color(0xFFFFFFFF)
+val LyncBackgroundLight = Color(0xFFF8FAFC)
+val LyncSurfaceWhite = Color(0xFFFFFFFF)
+val LyncTextDark = Color(0xFF0F172A)
+val LyncTextMuted = Color(0xFF64748B)
 
-// Default 4-Color Gradient
-val Default4ColorGradient = listOf(
-    MaftLightYellow,
-    MaftLightOrange,
-    MaftSoftPink,
-    MaftElectricBlue
-)
-
-fun get4ColorGradientBrush(colorHexList: List<String>?): Brush {
-    if (colorHexList.isNullOrEmpty() || colorHexList.size < 2) {
-        return Brush.linearGradient(Default4ColorGradient)
-    }
-    val composeColors = colorHexList.map { parseHexColor(it, Color.White) }
-    return Brush.linearGradient(composeColors)
-}
+val LyncBackgroundDark = Color(0xFF0B0F17)
+val LyncSurfaceDarkCard = Color(0xFF1E293B)
+val LyncBorderDark = Color(0xFF334155)
 
 fun parseHexColor(hexString: String?, defaultColor: Color): Color {
     if (hexString == null || hexString.trim().isEmpty()) return defaultColor

@@ -1,13 +1,12 @@
 package com.example.clinic_app.ui.screens.auth
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
@@ -16,18 +15,20 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.clinic_app.R
 import com.example.clinic_app.data.api.RetrofitClient
 import com.example.clinic_app.data.model.LoginRequest
 import com.example.clinic_app.data.repository.AuthRepository
-import com.example.clinic_app.ui.theme.Default4ColorGradient
+import com.example.clinic_app.ui.theme.ElectricCobalt
+import com.example.clinic_app.ui.theme.LyncTypography
 import kotlinx.coroutines.launch
 
 @Composable
@@ -49,17 +50,17 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(Default4ColorGradient)), // Light Yellow-Orange-Blue Gradient
+            .background(Color(0xFFF8FAFC)), // Light Clean Surface
         contentAlignment = Alignment.Center
     ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .padding(16.dp)
-                .border(1.5.dp, Color(0xFFE2E8F0), RoundedCornerShape(32.dp)),
-            shape = RoundedCornerShape(32.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)), // Dark Grey Slate Card
-            elevation = CardDefaults.cardElevation(defaultElevation = 16.dp)
+                .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(28.dp)),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -67,54 +68,36 @@ fun LoginScreen(
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // maft.ai Icon Badge
-                Box(
+                // Official lync Logo Image
+                Image(
+                    painter = painterResource(id = R.drawable.logo_with_label),
+                    contentDescription = "lync Logo",
                     modifier = Modifier
-                        .size(72.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF38BDF8).copy(alpha = 0.2f))
-                        .border(1.5.dp, Color(0xFF38BDF8), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Business,
-                        contentDescription = "maft.ai Logo",
-                        tint = Color(0xFF38BDF8),
-                        modifier = Modifier.size(36.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "maft.ai",
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White
+                        .height(64.dp)
+                        .padding(bottom = 12.dp)
                 )
 
                 Text(
                     text = "management at fingertips",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF94A3B8),
+                    style = LyncTypography.bodyMedium,
+                    color = Color(0xFF64748B),
                     modifier = Modifier.padding(bottom = 24.dp)
                 )
 
                 errorMessage?.let { error ->
                     Surface(
-                        color = Color(0xFF7F1D1D),
-                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFFFEF2F2),
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 16.dp)
                     ) {
                         Text(
                             text = error,
-                            color = Color(0xFFFCA5A5),
+                            color = Color(0xFFDC2626),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(14.dp)
+                            modifier = Modifier.padding(12.dp)
                         )
                     }
                 }
@@ -122,17 +105,13 @@ fun LoginScreen(
                 OutlinedTextField(
                     value = identifier,
                     onValueChange = { identifier = it },
-                    label = { Text("Email, Phone, or Username", color = Color(0xFF94A3B8)) },
-                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color(0xFF38BDF8)) },
+                    label = { Text("Email, Phone, or Username") },
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = ElectricCobalt) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF38BDF8),
-                        unfocusedBorderColor = Color(0xFF475569),
-                        focusedContainerColor = Color(0xFF0F172A),
-                        unfocusedContainerColor = Color(0xFF0F172A)
+                        focusedBorderColor = ElectricCobalt,
+                        unfocusedBorderColor = Color(0xFFCBD5E1)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -142,8 +121,8 @@ fun LoginScreen(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Password", color = Color(0xFF94A3B8)) },
-                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFF38BDF8)) },
+                    label = { Text("Password") },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = ElectricCobalt) },
                     trailingIcon = {
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
@@ -158,12 +137,8 @@ fun LoginScreen(
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF38BDF8),
-                        unfocusedBorderColor = Color(0xFF475569),
-                        focusedContainerColor = Color(0xFF0F172A),
-                        unfocusedContainerColor = Color(0xFF0F172A)
+                        focusedBorderColor = ElectricCobalt,
+                        unfocusedBorderColor = Color(0xFFCBD5E1)
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -191,16 +166,16 @@ fun LoginScreen(
                     enabled = !isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(27.dp),
+                        .height(52.dp),
+                    shape = RoundedCornerShape(26.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF38BDF8),
-                        contentColor = Color.Black
+                        containerColor = ElectricCobalt,
+                        contentColor = Color.White
                     )
                 ) {
                     if (isLoading) {
                         CircularProgressIndicator(
-                            color = Color.Black,
+                            color = Color.White,
                             modifier = Modifier.size(24.dp),
                             strokeWidth = 2.dp
                         )
@@ -212,7 +187,7 @@ fun LoginScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 TextButton(onClick = onNavigateToOnboarding) {
-                    Text("Register New Clinic / maft.ai Setup", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Register New Clinic / Tenant Setup", color = ElectricCobalt, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
 
                 TextButton(onClick = { showServerConfig = !showServerConfig }) {
@@ -226,15 +201,9 @@ fun LoginScreen(
                             customServerUrl = it
                             RetrofitClient.saveBaseUrl(it)
                         },
-                        label = { Text("API Server Base URL", color = Color(0xFF94A3B8)) },
+                        label = { Text("API Server Base URL") },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF38BDF8),
-                            unfocusedBorderColor = Color(0xFF475569)
-                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp)

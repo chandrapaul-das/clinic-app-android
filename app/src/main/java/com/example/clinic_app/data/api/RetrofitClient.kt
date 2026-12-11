@@ -11,8 +11,8 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // Default API Host (Supports local development & cloud deployments)
-    private const val DEFAULT_BASE_URL = "http://10.0.2.2:5000/" // Android Emulator localhost bridge
+    // Default API Host (Port 8000 for FastAPI / Express Backend)
+    private const val DEFAULT_BASE_URL = "http://10.0.2.2:8000/" // Android Emulator localhost bridge
     private const val PREFS_NAME = "dental_saas_prefs"
     private const val KEY_TOKEN = "jwt_token"
     private const val KEY_BASE_URL = "custom_base_url"

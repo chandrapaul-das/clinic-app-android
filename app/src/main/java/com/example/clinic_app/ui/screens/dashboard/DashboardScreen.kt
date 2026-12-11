@@ -21,14 +21,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.clinic_app.R
 import com.example.clinic_app.data.model.AppointmentDto
+import com.example.clinic_app.data.model.BranchDto
 import com.example.clinic_app.data.model.PendingDueDto
 import com.example.clinic_app.data.repository.BillingRepository
 import com.example.clinic_app.data.repository.ScheduleRepository
-import com.example.clinic_app.ui.theme.CyanPulse
-import com.example.clinic_app.ui.theme.ElectricCobalt
-import com.example.clinic_app.ui.theme.LyncTypography
-import com.example.clinic_app.ui.theme.SolarAmber
-import com.example.clinic_app.ui.theme.WarmCream
+import com.example.clinic_app.ui.theme.*
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -36,6 +33,7 @@ import java.util.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
+    branches: List<BranchDto> = emptyList(),
     onNavigateToSearch: () -> Unit
 ) {
     var selectedDate by remember { mutableStateOf(SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())) }
@@ -43,6 +41,7 @@ fun DashboardScreen(
     var appointments by remember { mutableStateOf<List<AppointmentDto>>(emptyList()) }
     var pendingDues by remember { mutableStateOf<List<PendingDueDto>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
+    var showBookingModal by remember { mutableStateOf(false) }
 
     val coroutineScope = rememberCoroutineScope()
     val scheduleRepository = remember { ScheduleRepository() }
@@ -70,7 +69,7 @@ fun DashboardScreen(
     val completedCount = appointments.count { it.status == "completed" }
 
     Scaffold(
-        containerColor = Color(0xFFF8FAFC),
+        containerColor = LyncBackgroundLight,
         topBar = {
             TopAppBar(
                 title = {
@@ -78,25 +77,25 @@ fun DashboardScreen(
                         Image(
                             painter = painterResource(id = R.drawable.logo_color),
                             contentDescription = "lync logo",
-                            modifier = Modifier.height(36.dp).padding(end = 10.dp)
+                            modifier = Modifier.height(34.dp).padding(end = 10.dp)
                         )
                         Column {
-                            Text("lync", style = LyncTypography.titleLarge, color = Color(0xFF0F172A))
-                            Text("management at fingertips", style = LyncTypography.bodyMedium, color = Color(0xFF64748B), fontSize = 11.sp)
+                            Text("lync", style = LyncTypography.titleLarge, color = LyncTextDark)
+                            Text("management at fingertips", style = LyncTypography.bodyMedium, color = LyncTextMuted, fontSize = 11.sp)
                         }
                     }
                 },
                 actions = {
                     IconButton(onClick = onNavigateToSearch) {
-                        Icon(Icons.Default.Search, contentDescription = "Search Patient", tint = Color(0xFF0F172A))
+                        Icon(Icons.Default.Search, contentDescription = "Search Patient", tint = LyncTextDark)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF8FAFC))
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = LyncBackgroundLight)
             )
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { /* Open New Appointment Modal */ },
+                onClick = { showBookingModal = true },
                 containerColor = ElectricCobalt,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(16.dp)
@@ -109,9 +108,30 @@ fun DashboardScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                .background(Color(0xFFF8FAFC))
+                .background(LyncBackgroundLight)
         ) {
-            // Metrics Summary Row
+            // Branch Selection Chips Row (Matching Mockup 2)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = selectedBranchId == null,
+                    onClick = { selectedBranchId = null },
+                    label = { Text("All Clinics", fontSize = 12.sp) }
+                )
+                branches.forEach { b ->
+                    FilterChip(
+                        selected = selectedBranchId == b.id,
+                        onClick = { selectedBranchId = b.id },
+                        label = { Text(b.name, fontSize = 12.sp) }
+                    )
+                }
+            }
+
+            // Metrics Summary Row (Booked 18, Arrived 6, Completed 12)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -123,7 +143,7 @@ fun DashboardScreen(
                 MetricCard("Completed", "$completedCount", Color(0xFF10B981), modifier = Modifier.weight(1f))
             }
 
-            // Pending Dues Carousel with Solar Amber & Warm Cream Highlights
+            // AI Insights & Pending Dues Carousel
             if (pendingDues.isNotEmpty()) {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Row(
@@ -138,9 +158,9 @@ fun DashboardScreen(
                             Text("AI INSIGHT", color = Color(0xFF92400E), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                         }
                         Text(
-                            text = "Pending Dues (${pendingDues.size} patients)",
+                            text = "AI Insights & Pending Dues",
                             style = LyncTypography.titleMedium,
-                            color = Color(0xFF0F172A)
+                            color = LyncTextDark
                         )
                     }
 
@@ -151,15 +171,15 @@ fun DashboardScreen(
                         items(pendingDues) { due ->
                             Card(
                                 shape = RoundedCornerShape(20.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                colors = CardDefaults.cardColors(containerColor = LyncSurfaceWhite),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                                 modifier = Modifier
                                     .width(230.dp)
                                     .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(20.dp))
                             ) {
                                 Column(modifier = Modifier.padding(14.dp)) {
-                                    Text(due.patientName, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF0F172A))
-                                    Text("PT: ${due.ptCode} • ${due.caseTitle}", fontSize = 11.sp, color = Color(0xFF64748B))
+                                    Text(due.patientName, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = LyncTextDark)
+                                    Text("PT: ${due.ptCode} • ${due.caseTitle}", fontSize = 11.sp, color = LyncTextMuted)
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -168,7 +188,7 @@ fun DashboardScreen(
                                     ) {
                                         Text("Due: ₹${due.balanceDue.toInt()}", fontWeight = FontWeight.ExtraBold, color = Color(0xFFDC2626), fontSize = 13.sp)
                                         Button(
-                                            onClick = { /* Record payment */ },
+                                            onClick = { /* Open Payment Modal */ },
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                             shape = RoundedCornerShape(10.dp),
                                             colors = ButtonDefaults.buttonColors(containerColor = ElectricCobalt, contentColor = Color.White),
@@ -187,7 +207,7 @@ fun DashboardScreen(
             Text(
                 text = "Today's Clinical Schedule",
                 style = LyncTypography.titleMedium,
-                color = Color(0xFF0F172A),
+                color = LyncTextDark,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
 
@@ -203,9 +223,9 @@ fun DashboardScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.Event, contentDescription = null, tint = Color(0xFF94A3B8), modifier = Modifier.size(48.dp))
+                        Icon(Icons.Default.Event, contentDescription = null, tint = LyncTextMuted, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("No appointments scheduled for this date", color = Color(0xFF64748B), fontSize = 14.sp)
+                        Text("No appointments scheduled for this date", color = LyncTextMuted, fontSize = 14.sp)
                     }
                 }
             } else {
@@ -228,6 +248,18 @@ fun DashboardScreen(
             }
         }
     }
+
+    if (showBookingModal) {
+        BookingModal(
+            branches = branches,
+            selectedBranchId = selectedBranchId,
+            onDismiss = { showBookingModal = false },
+            onSuccess = {
+                showBookingModal = false
+                refreshData()
+            }
+        )
+    }
 }
 
 @Composable
@@ -235,7 +267,7 @@ private fun MetricCard(title: String, value: String, color: Color, modifier: Mod
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = LyncSurfaceWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -243,7 +275,7 @@ private fun MetricCard(title: String, value: String, color: Color, modifier: Mod
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = color)
-            Text(title, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF64748B))
+            Text(title, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LyncTextMuted)
         }
     }
 }
@@ -255,7 +287,7 @@ private fun AppointmentCard(
 ) {
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = LyncSurfaceWhite),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth().border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(20.dp))
     ) {
@@ -266,8 +298,8 @@ private fun AppointmentCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(appointment.patientName, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF0F172A))
-                    Text("+91 ${appointment.patientPhone} • ${appointment.patientAge ?: ""} yrs ${appointment.patientSex ?: ""}", fontSize = 12.sp, color = Color(0xFF64748B))
+                    Text(appointment.patientName, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = LyncTextDark)
+                    Text("+91 ${appointment.patientPhone} • ${appointment.patientAge ?: ""} yrs ${appointment.patientSex ?: ""}", fontSize = 12.sp, color = LyncTextMuted)
                 }
 
                 Surface(
